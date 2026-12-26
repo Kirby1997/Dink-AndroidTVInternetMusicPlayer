@@ -12,10 +12,9 @@ tvMaterial = "1.0.1"
 lifecycleRuntimeKtx = "2.6.1"
 activityCompose = "1.8.0"
 media3 = "1.11.2"
-smbj = "0.13.0"
-# smbj 0.13.0 pulls bcprov 1.75 (CVE-2024-29857/30171/30172/34447). Constrained up in
-# app/build.gradle.kts; smbj only uses the lightweight crypto API (MD4/MD5/SHA/HMAC/CMAC/
-# AES-CCM/GCM/DES/RC4/KDF), binary-compatible across 1.75 → 1.86.
+smbj = "0.15.0"
+# smbj 0.15.0 pulls bcprov 1.85.2. Constrained up in app/build.gradle.kts; smbj only uses the lightweight crypto API (MD4/MD5/SHA/HMAC/CMAC/
+# AES-CCM/GCM/DES/RC4/KDF).
 bouncycastle = "1.86"
 datastore = "1.1.7"
 # Media3 pulls guava 33.3.1-android (CVE-2026-102554). Constrained up in app/build.gradle.kts.

@@ -10,6 +10,7 @@ import androidx.media3.datasource.DataSpec
 import com.example.dink_smb_player.data.source.smb.SmbClient
 import com.example.dink_smb_player.data.source.smb.SmbConnectionRegistry
 import com.example.dink_smb_player.data.source.smb.SmbDataSource
+import com.example.dink_smb_player.data.source.smb.listUnleased
 import com.hierynomus.msfscc.FileAttributes
 import java.io.IOException
 import java.net.URLDecoder
@@ -42,7 +43,7 @@ internal class SmbSidecarDir private constructor(
         val creds = SmbConnectionRegistry.creds(sid)
         val disk = SmbClient.share(share.id, share.host, share.port, share.shareName, creds)
         val entries = try {
-            disk.list(dirPath)
+            disk.listUnleased(dirPath)
         } catch (e: IOException) {
             throw e
         } catch (t: Throwable) {

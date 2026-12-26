@@ -100,6 +100,9 @@ android {
             // CertPathReviewer message bundles. R8 strips the classes, not these.
             excludes += "org/bouncycastle/pqc/**"
             excludes += "org/bouncycastle/x509/CertPathReviewerMessages*.properties"
+            // smbj's java.nio FileSystem adapter (com.hierynomus.smbfs), which Dink doesn't
+            // use; proguard-rules.pro drops the classes this file names.
+            excludes += "META-INF/services/java.nio.file.spi.FileSystemProvider"
         }
     }
 }
@@ -135,17 +138,17 @@ dependencies {
 
     implementation(libs.smbj)
     constraints {
-        // smbj 0.13.0 asks for bcprov 1.75: CVE-2024-29857 / -30171 / -30172 / -34447.
+        // smbj 0.15.0 asks for bcprov 1.85.2; we choose the newer 1.86.
         implementation(libs.bouncycastle.bcprov) {
-            because("bcprov < 1.78.1 has CVE-2024-29857/30171/30172/34447 (via smbj)")
+            because("newer than the 1.85.2 smbj asks for; never below 1.78.1 (CVE-2024-29857/30171/30172/34447)")
         }
         implementation(libs.guava) {
             because("guava < 33.7.2 has CVE-2026-102554 (via media3)")
         }
     }
-    // smbj pulls slf4j-api 1.7.36 transitively. Without a binding it logs
-    // "Failed to load class StaticLoggerBinder" once at startup; slf4j-nop is the
-    // no-op binding that silences it — we don't want library logs in logcat.
+    // smbj pulls slf4j-api 2.x transitively. Without a provider it logs
+    // "No SLF4J providers were found" once at startup; slf4j-nop is the
+    // no-op provider that silences it — we don't want library logs in logcat.
     runtimeOnly(libs.slf4j.nop)
 
     testImplementation(libs.junit)

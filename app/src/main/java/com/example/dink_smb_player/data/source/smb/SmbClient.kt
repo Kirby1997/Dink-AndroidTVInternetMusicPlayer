@@ -3,15 +3,23 @@ package com.example.dink_smb_player.data.source.smb
 import com.example.dink_smb_player.data.model.SmbProtocol
 import com.example.dink_smb_player.data.prefs.SmbCreds
 import com.example.dink_smb_player.data.source.SourceLocks
+import com.hierynomus.msdtyp.AccessMask
+import com.hierynomus.msfscc.FileAttributes
+import com.hierynomus.msfscc.fileinformation.FileIdBothDirectoryInformation
+import com.hierynomus.mssmb2.SMB2CreateDisposition
+import com.hierynomus.mssmb2.SMB2CreateOptions
 import com.hierynomus.mssmb2.SMB2Packet
+import com.hierynomus.mssmb2.SMB2ShareAccess
 import com.hierynomus.mssmb2.messages.SMB2Echo
 import com.hierynomus.smbj.SMBClient
 import com.hierynomus.smbj.SmbConfig
 import com.hierynomus.smbj.auth.AuthenticationContext
 import com.hierynomus.smbj.connection.Connection
 import com.hierynomus.smbj.session.Session
+import com.hierynomus.smbj.share.Directory
 import com.hierynomus.smbj.share.DiskShare
 import java.io.Closeable
+import java.util.EnumSet
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
@@ -51,8 +59,10 @@ import java.util.concurrent.atomic.AtomicInteger
  */
 object SmbClient {
 
-    private fun newClient(): SMBClient {
-        val cfg = SmbConfig.builder()
+    private fun newClient(): SMBClient = SMBClient(newConfig())
+
+    internal fun newConfig(): SmbConfig =
+        SmbConfig.builder()
             // 30 s is plenty for LAN; default 60 s leaves the wizard hanging if the
             // host is unreachable. The Test-Connection step should fail fast.
             .withTimeout(30, java.util.concurrent.TimeUnit.SECONDS)
@@ -66,9 +76,10 @@ object SmbClient {
             // Per-request deadlines come from withTimeout above; dead links are caught by the
             // ECHO probe in [entryForLocked] and the forced evict in [close].
             .withSoTimeout(0, java.util.concurrent.TimeUnit.SECONDS)
+            // On by default since smbj 0.15. Off: see [listUnleased], which is what actually
+            // keeps listings off the lease cache (a server may offer leasing regardless).
+            .withDirectoryLeasingEnabled(false)
             .build()
-        return SMBClient(cfg)
-    }
 
     /** Which smbj client (TCP socket) an operation rides on — see class doc. */
     enum class Channel { GENERAL, READS, PLAYBACK }
@@ -240,15 +251,12 @@ object SmbClient {
             cache.remove(k)
         }
         val connection = clientFor(channel).connect(host, port)
-        val auth = creds?.let {
-            AuthenticationContext(it.user, it.password.toCharArray(), it.domain)
-        } ?: AuthenticationContext.guest()
         // A failed auth or mount must release what was already opened: smbj refcounts
         // the pooled connection, so an unclosed one here is a leaked lease that keeps
         // the socket (and its transport thread) alive with nothing ever closing it.
         var session: Session? = null
         val disk = try {
-            session = connection.authenticate(auth)
+            session = authenticate(connection, creds)
             session.connectShare(shareName) as DiskShare
         } catch (t: Throwable) {
             session?.let { s -> runCatching { s.close() } }
@@ -258,6 +266,24 @@ object SmbClient {
         val entry = CacheEntry(connection, session!!, disk, System.currentTimeMillis())
         cache[k] = entry
         return entry
+    }
+
+    /**
+     * Log in: null [creds] = guest.
+     *
+     * A guest session drops its session key unless the server requires signing. Since 0.14 smbj
+     * keeps the key and, on SMB 2.x, signs every request with it. But a server that maps an
+     * unknown user to guest never derived that key (Samba uses all zeros), so it would refuse
+     * each request on a bad signature. No key = unsigned, as before 0.14. SMB 3.x is unaffected:
+     * it signs with a separate key that guest sessions don't get.
+     */
+    internal fun authenticate(connection: Connection, creds: SmbCreds?): Session {
+        if (creds != null) {
+            return connection.authenticate(AuthenticationContext(creds.user, creds.password.toCharArray(), creds.domain))
+        }
+        val session = connection.authenticate(AuthenticationContext.guest())
+        if (!session.isSigningRequired) session.sessionContext.setSessionKey(null)
+        return session
     }
 
     /** Throws when [shareId] is being deleted — see [entryForLocked]. An IOException, so
@@ -306,12 +332,9 @@ object SmbClient {
     ): Result<Unit> = runCatching {
         val connection = generalClient.connect(host, port)
         try {
-            val auth = creds?.let {
-                AuthenticationContext(it.user, it.password.toCharArray(), it.domain)
-            } ?: AuthenticationContext.guest()
-            val session = connection.authenticate(auth)
+            val session = authenticate(connection, creds)
             try {
-                (session.connectShare(shareName) as DiskShare).use { it.list("") }
+                (session.connectShare(shareName) as DiskShare).use { it.listUnleased("") }
             } finally {
                 runCatching { session.close() }
             }
@@ -512,4 +535,35 @@ object SmbClient {
      *  automatically. Reserved for an explicit "force SMB2-only" toggle later. */
     @Suppress("UNUSED_PARAMETER")
     fun preferProtocol(p: SmbProtocol) { /* TODO Phase 7.x: pin dialect on SmbConfig */ }
+}
+
+/**
+ * List a folder, always from the server. Use this for EVERY listing, never smbj's own
+ * [DiskShare.list] / [DiskShare.openDirectory].
+ *
+ * Since 0.15 those take an SMB3 directory lease and answer repeat listings from a cache when
+ * the server offers leasing. That cache lives on the connection and is keyed by the path
+ * WITHOUT the share name, so with two shares on one NAS (one pooled connection) "Music" on
+ * one share can be answered with "Music" of the other: a complete-looking wrong listing, which
+ * the walk would prune tracks against. It also keeps a handle open per listed folder.
+ * Turning leasing off in [SmbClient.newConfig] isn't enough: smbj checks only the server's
+ * capability bit, and ksmbd sets it even when the client didn't ask.
+ *
+ * [DiskShare.open] never requests a lease; this is the open-enumerate-close that
+ * [DiskShare.list] does without one.
+ */
+internal fun DiskShare.listUnleased(path: String): List<FileIdBothDirectoryInformation> {
+    val dir = open(
+        path,
+        EnumSet.of(AccessMask.FILE_LIST_DIRECTORY, AccessMask.FILE_READ_ATTRIBUTES, AccessMask.FILE_READ_EA),
+        EnumSet.of(FileAttributes.FILE_ATTRIBUTE_DIRECTORY),
+        SMB2ShareAccess.ALL,
+        SMB2CreateDisposition.FILE_OPEN,
+        EnumSet.of(SMB2CreateOptions.FILE_DIRECTORY_FILE),
+    ) as Directory
+    return try {
+        dir.list(FileIdBothDirectoryInformation::class.java)
+    } finally {
+        dir.closeSilently()
+    }
 }

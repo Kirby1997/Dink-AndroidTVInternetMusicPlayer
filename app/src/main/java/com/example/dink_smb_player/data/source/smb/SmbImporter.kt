@@ -429,7 +429,7 @@ object SmbImporter {
         if (breaker.get()) return null
         return rootIssue(
             root,
-            list = { parent -> SmbClient.share(share.id, share.host, share.port, share.shareName, creds).list(parent) },
+            list = { parent -> SmbClient.share(share.id, share.host, share.port, share.shareName, creds).listUnleased(parent) },
             nameOf = { it.fileName },
             isPathLevel = ::isPathLevelError,
         )
@@ -487,7 +487,7 @@ object SmbImporter {
                 try {
                     SmbClient.share(share.id, share.host, share.port, share.shareName, creds)
                         .also { disk = it }
-                        .list(smbPath)
+                        .listUnleased(smbPath)
                         .also { stats.lists.incrementAndGet() }
                 } catch (t: Throwable) {
                     stats.listErrors.incrementAndGet()
