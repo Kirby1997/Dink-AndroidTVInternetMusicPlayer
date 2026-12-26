@@ -3,6 +3,18 @@
 All notable changes to Dink are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); versions match the app `versionName`.
 
+## [1.6.1] - 2026-12-26
+
+### Fixes
+- Confirmation dialogs (Exit Dink, Remove folder, Delete share) now close with one press of
+  Back. They used to need two.
+
+### Under the hood
+- Updated the libraries Dink is built on, including the ones behind the interface, playback
+  and network shares. Your library, settings and saved shares carry over.
+- Security: updated a bundled library (Guava) with a known vulnerability (CVE-2026-102554).
+  Dink doesn't appear to use the affected feature.
+
 ## [1.6.0] - 2026-11-21
 
 ### Folders

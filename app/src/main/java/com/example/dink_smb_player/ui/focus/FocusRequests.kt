@@ -14,3 +14,10 @@ import androidx.compose.ui.focus.FocusRequester
  * Still guarded, because [FocusRequester.Default] and [FocusRequester.Cancel] do throw.
  */
 fun FocusRequester.tryRequestFocus(): Boolean = runCatching { requestFocus() }.getOrDefault(false)
+
+/**
+ * The requester for one item of a list, created on first use. The map must be remembered by
+ * the caller, so an item keeps the same requester across recompositions.
+ */
+fun <K> MutableMap<K, FocusRequester>.requesterFor(key: K): FocusRequester =
+    getOrPut(key) { FocusRequester() }

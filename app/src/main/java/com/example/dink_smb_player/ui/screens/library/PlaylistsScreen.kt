@@ -62,6 +62,7 @@ import com.example.dink_smb_player.data.model.Song
 import com.example.dink_smb_player.nav.ScreenId
 import com.example.dink_smb_player.player.PlayerState
 import com.example.dink_smb_player.ui.components.GradientButton
+import com.example.dink_smb_player.ui.focus.requesterFor
 import com.example.dink_smb_player.ui.focus.tryRequestFocus
 import com.example.dink_smb_player.ui.sound.SilencePlatformFocusSounds
 import com.example.dink_smb_player.ui.theme.LocalDinkPalette
@@ -163,7 +164,7 @@ fun PlaylistsScreen(
                         railRequester = railRequester,
                         // First row takes contentFocus so a drawer commit lands in the list.
                         modifier = (if (idx == 0) Modifier.focusRequester(contentFocus)
-                        else Modifier.focusRequester(rowRequesters.getOrPut(idx) { FocusRequester() }))
+                        else Modifier.focusRequester(rowRequesters.requesterFor(idx)))
                             .onFocusChanged { if (it.hasFocus) lastFocusedIdx = idx },
                         onClick = {
                             if (resolved.isNotEmpty()) {

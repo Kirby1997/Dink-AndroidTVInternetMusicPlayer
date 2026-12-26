@@ -56,6 +56,7 @@ import com.example.dink_smb_player.data.prefs.SharePrefs
 import com.example.dink_smb_player.nav.ScreenId
 import com.example.dink_smb_player.player.PlayerState
 import com.example.dink_smb_player.ui.components.GradientButton
+import com.example.dink_smb_player.ui.focus.requesterFor
 import com.example.dink_smb_player.ui.focus.tryRequestFocus
 import com.example.dink_smb_player.ui.theme.LocalDinkPalette
 import com.example.dink_smb_player.ui.theme.LocalDinkType
@@ -196,7 +197,7 @@ fun SmbSharesScreen(
                         // columns keep spatial Left to the card on their left. `idx == 0`
                         // alone stranded the leftmost cards of rows 2+.
                         modifier = (if (idx % 3 == 0) Modifier.focusProperties { left = railRequester } else Modifier)
-                            .focusRequester(cardRequesters.getOrPut(share.id) { FocusRequester() }),
+                            .focusRequester(cardRequesters.requesterFor(share.id)),
                         onOpen = {
                             // Open the per-share folder browser — all share ops (Import,
                             // Monitor, Re-import, Delete) and playback live there now, so the

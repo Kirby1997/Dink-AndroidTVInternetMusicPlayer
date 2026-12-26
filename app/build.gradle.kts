@@ -32,8 +32,8 @@ android {
         applicationId = "com.dink.player"
         minSdk = 31
         targetSdk = 36
-        versionCode = 12
-        versionName = "1.6.0"
+        versionCode = 13
+        versionName = "1.6.1"
     }
 
     // "github" = sideload build with the in-app updater (check + download + install).
