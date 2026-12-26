@@ -1,10 +1,12 @@
 [versions]
-agp = "9.0.1"
+agp = "9.4.1"
 coreKtx = "1.18.0"
 appcompat = "1.6.1"
-# AGP 9 built-in Kotlin: KGP 2.2.10 resolves on the buildscript classpath and its
-# plugins BOM pins compose-compiler/serialization to it, whatever this says. Keep in step.
-kotlin = "2.2.10"
+# AGP, Gradle (wrapper) and Kotlin move together. Kotlin 2.5.0 officially supports AGP up to
+# 9.4.1 and Gradle up to 9.8.1: https://kotlinlang.org/docs/gradle-configure-project.html
+# AGP's built-in Kotlin only asks for KGP 2.2.10; the compose/serialization plugins below pull
+# it up to this version, so this line picks the compiler (check: ./gradlew buildEnvironment).
+kotlin = "2.5.0"
 composeBom = "2024.09.00"
 tvMaterial = "1.0.1"
 lifecycleRuntimeKtx = "2.6.1"
