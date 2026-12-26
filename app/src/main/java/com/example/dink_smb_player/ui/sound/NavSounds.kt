@@ -4,6 +4,7 @@ import android.content.Context
 import android.media.AudioManager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -12,6 +13,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.preferencesDataStore
@@ -76,6 +78,20 @@ class NavSounds(
         const val MOVE_VOLUME = 0.25f
         const val SELECT_VOLUME = 0.45f
     }
+}
+
+/**
+ * Turns off the focus-navigation sound Compose UI 1.12+ plays by itself on every D-pad move.
+ * It would double [NavSounds.move], and it ignores Dink's Navigation sounds toggle. Compose
+ * plays it through its host View, so the switch is per window: call this in the app root and
+ * inside the content of every Dialog. (Clicks are separate: MainActivity turns those off with
+ * SoundEffectOnInteraction, which dialogs inherit.) [NavSounds] goes straight to AudioManager
+ * and is unaffected.
+ */
+@Composable
+fun SilencePlatformFocusSounds() {
+    val view = LocalView.current
+    SideEffect { view.isSoundEffectsEnabled = false }
 }
 
 val LocalNavSounds = staticCompositionLocalOf<NavSounds> { error("LocalNavSounds not provided") }

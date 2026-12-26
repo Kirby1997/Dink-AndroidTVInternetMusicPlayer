@@ -20,7 +20,7 @@ val hasUploadKey = keystorePropsFile.exists()
 android {
     namespace = "com.example.dink_smb_player"
     compileSdk {
-        version = release(36) {
+        version = release(37) {
             minorApiLevel = 1
         }
     }

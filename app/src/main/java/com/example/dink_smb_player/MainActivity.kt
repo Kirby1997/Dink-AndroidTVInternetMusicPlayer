@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.platform.SoundEffectOnInteraction
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Surface
 import com.example.dink_smb_player.ui.theme.DinkTheme
@@ -34,7 +35,11 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.fillMaxSize(),
                         shape = RectangleShape,
                     ) {
-                        DinkApp()
+                        // Dink plays its own navigation and select sounds, behind a setting.
+                        // Compose 1.12+ would add the platform click to every Modifier.clickable.
+                        SoundEffectOnInteraction(enabled = false) {
+                            DinkApp()
+                        }
                     }
                 }
             }

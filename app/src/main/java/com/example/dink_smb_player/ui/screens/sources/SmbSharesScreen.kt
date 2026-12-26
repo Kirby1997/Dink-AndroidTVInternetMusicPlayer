@@ -56,6 +56,7 @@ import com.example.dink_smb_player.data.prefs.SharePrefs
 import com.example.dink_smb_player.nav.ScreenId
 import com.example.dink_smb_player.player.PlayerState
 import com.example.dink_smb_player.ui.components.GradientButton
+import com.example.dink_smb_player.ui.focus.tryRequestFocus
 import com.example.dink_smb_player.ui.theme.LocalDinkPalette
 import com.example.dink_smb_player.ui.theme.LocalDinkType
 import kotlinx.coroutines.launch
@@ -111,7 +112,7 @@ fun SmbSharesScreen(
         runCatching { gridState.scrollToItem(idx) }
         val req = cardRequesters.getOrPut(id) { FocusRequester() }
         repeat(15) {
-            if (runCatching { req.requestFocus() }.isSuccess) {
+            if (req.tryRequestFocus()) {
                 ShareOpenMemo.armedId = null
                 return@LaunchedEffect
             }

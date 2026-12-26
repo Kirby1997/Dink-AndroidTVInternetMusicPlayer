@@ -77,6 +77,7 @@ import com.example.dink_smb_player.ui.components.ShelfRow
 import com.example.dink_smb_player.ui.components.shelfFirstCardTarget
 import com.example.dink_smb_player.ui.components.SongCard
 import com.example.dink_smb_player.ui.components.ThinLoadingBar
+import com.example.dink_smb_player.ui.focus.tryRequestFocus
 import com.example.dink_smb_player.ui.screens.library.LibraryDetailNav
 import com.example.dink_smb_player.ui.screens.library.albumGroups
 import com.example.dink_smb_player.ui.screens.library.albumKeyOf
@@ -170,12 +171,12 @@ fun HomeScreen(
         loadingHadFocus = false
         repeat(15) {
             delay(40)
-            if (runCatching { heroRequester.requestFocus() }.isSuccess) return@LaunchedEffect
+            if (heroRequester.tryRequestFocus()) return@LaunchedEffect
         }
     }
     // Hoisted so the chain can check whether a shelf's first card is still composed.
     // Scroll a shelf right past card 0 and LazyRow disposes it — its requester detaches,
-    // and routing Up/Down/enter to it threw "FocusRequester is not initialized" (UI-1).
+    // and routing Up/Down/enter to it goes nowhere (before Compose 1.9 it crashed, UI-1).
     // Each target is a lambda so the check runs at focus-move time, not composition.
     val recentState = rememberLazyListState()
     val newState = rememberLazyListState()

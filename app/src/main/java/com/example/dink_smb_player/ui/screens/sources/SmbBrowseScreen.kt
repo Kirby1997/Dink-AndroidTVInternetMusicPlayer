@@ -64,6 +64,7 @@ import com.example.dink_smb_player.player.PlayerState
 import com.example.dink_smb_player.ui.components.ConfirmDialog
 import com.example.dink_smb_player.ui.components.GhostButton
 import com.example.dink_smb_player.ui.components.GradientButton
+import com.example.dink_smb_player.ui.focus.tryRequestFocus
 import com.example.dink_smb_player.ui.theme.LocalDinkPalette
 import com.example.dink_smb_player.ui.theme.LocalDinkType
 import kotlinx.coroutines.Dispatchers
@@ -167,7 +168,7 @@ fun SmbBrowseScreen(
         repeat(15) {
             delay(40)
             val target = if (entries.isNotEmpty()) listFocus else contentFocus
-            if (runCatching { target.requestFocus() }.isSuccess) return@LaunchedEffect
+            if (target.tryRequestFocus()) return@LaunchedEffect
         }
     }
 

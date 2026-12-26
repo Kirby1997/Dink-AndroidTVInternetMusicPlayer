@@ -28,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
+import com.example.dink_smb_player.ui.sound.SilencePlatformFocusSounds
 import kotlinx.coroutines.delay
 import kotlin.coroutines.cancellation.CancellationException
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -76,6 +77,7 @@ import com.example.dink_smb_player.ui.components.PlaceholderScreen
 import com.example.dink_smb_player.ui.components.ToastHost
 import com.example.dink_smb_player.ui.components.TopBar
 import com.example.dink_smb_player.ui.components.rememberToastState
+import com.example.dink_smb_player.ui.focus.tryRequestFocus
 import com.example.dink_smb_player.ui.screens.home.HomeScreen
 import com.example.dink_smb_player.ui.screens.library.LibraryDetailNav
 import com.example.dink_smb_player.ui.screens.library.ListScrollMemo
@@ -115,6 +117,7 @@ fun DinkApp() {
     val palette = LocalDinkPalette.current
     val uiScale = rememberUiScaleController()
     val navSounds = rememberNavSounds()
+    SilencePlatformFocusSounds()
     val baseDensity = LocalDensity.current
     // Scale the whole UI from one knob: multiplying Density.density rescales every
     // dp dimension AND sp text uniformly, so no per-screen sizes need re-tuning.
@@ -260,12 +263,12 @@ fun DinkApp() {
         // A single fixed delay races with the new screen's composition/layout
         // (data-heavy screens like LazyGrid take longer than any guess), so the
         // request no-ops and focus drifts onto the rail or mini-player. Retry
-        // until contentFocus is attached: requestFocus() throws while the node
-        // is unmounted and succeeds (moving focus) once it is, so we stop on the
-        // first success and never yank focus back from the user afterwards.
+        // until contentFocus is attached: tryRequestFocus() is false while the node
+        // is unmounted and true once focus has moved, so we stop on the first
+        // success and never yank focus back from the user afterwards.
         repeat(15) {
             delay(40)
-            if (runCatching { contentFocus.requestFocus() }.isSuccess) return@LaunchedEffect
+            if (contentFocus.tryRequestFocus()) return@LaunchedEffect
         }
     }
     val commitNav: (ScreenId) -> Unit = { screen ->
@@ -347,9 +350,8 @@ fun DinkApp() {
                             // Map transient screens (AddShareWizard, SmbBrowse) to their
                             // parent rail entry so the drawer highlights something AND
                             // railRequester gets attached to a RailItem. Without this,
-                            // pressing D-pad Left on the wizard crashes with
-                            // "FocusRequester is not initialized" because the rail has
-                            // no item bound to railRequester.
+                            // D-pad Left on the wizard goes nowhere, because the rail
+                            // has no item bound to railRequester.
                             current = railCurrentFor(nav.current),
                             onCommit = commitNav,
                             currentItemFocusRequester = railRequester,

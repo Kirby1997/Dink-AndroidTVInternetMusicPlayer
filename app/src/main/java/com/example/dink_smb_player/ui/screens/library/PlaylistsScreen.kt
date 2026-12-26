@@ -62,6 +62,8 @@ import com.example.dink_smb_player.data.model.Song
 import com.example.dink_smb_player.nav.ScreenId
 import com.example.dink_smb_player.player.PlayerState
 import com.example.dink_smb_player.ui.components.GradientButton
+import com.example.dink_smb_player.ui.focus.tryRequestFocus
+import com.example.dink_smb_player.ui.sound.SilencePlatformFocusSounds
 import com.example.dink_smb_player.ui.theme.LocalDinkPalette
 import com.example.dink_smb_player.ui.theme.LocalDinkType
 import kotlinx.coroutines.launch
@@ -116,7 +118,7 @@ fun PlaylistsScreen(
         repeat(15) {
             kotlinx.coroutines.delay(40)
             if (drawerOpen.value) return@LaunchedEffect // user moved to the drawer; don't pull focus back
-            if (runCatching { req.requestFocus() }.isSuccess) return@LaunchedEffect
+            if (req.tryRequestFocus()) return@LaunchedEffect
         }
     }
 
@@ -269,6 +271,7 @@ private fun PlaylistActionsDialog(
         runCatching { firstFocus.requestFocus() }
     }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        SilencePlatformFocusSounds()
         Column(
             modifier = Modifier
                 .width(380.dp)

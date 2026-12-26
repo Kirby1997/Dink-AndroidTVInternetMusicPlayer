@@ -78,10 +78,13 @@ fun ShelfRow(
                 .focusGroup()
                 .let { base ->
                     if (onEnterRequester != null) {
-                        // Only while the first card is composed: scrolled away, it's disposed
-                        // and routing to its requester throws (UI-1). Spatial default then.
+                        // Only while the first card is composed: scrolled away, its requester
+                        // is attached to nothing (UI-1). Spatial default then.
                         base.focusProperties {
-                            enter = { shelfFirstCardTarget(state.firstVisibleItemIndex, onEnterRequester) }
+                            onEnter = {
+                                val target = shelfFirstCardTarget(state.firstVisibleItemIndex, onEnterRequester)
+                                if (target != FocusRequester.Default) target.requestFocus()
+                            }
                         }
                     } else base
                 },
@@ -94,7 +97,7 @@ fun ShelfRow(
 /**
  * Focus destination for "go to this shelf's first card". The card's [FocusRequester] is
  * only attached while LazyRow item 0 is composed; once the row scrolls past it the item is
- * disposed and routing focus there throws "FocusRequester is not initialized". So route to
+ * disposed and routing focus there goes nowhere (before Compose 1.9 it crashed). So route to
  * it only while it's the first visible item, else fall back to spatial search
  * ([FocusRequester.Default]), which lands on the nearest visible card of that shelf.
  */

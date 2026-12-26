@@ -62,6 +62,7 @@ import com.example.dink_smb_player.DinkApplication
 import com.example.dink_smb_player.data.library.PlaylistRepository
 import com.example.dink_smb_player.data.model.Song
 import com.example.dink_smb_player.player.PlayerState
+import com.example.dink_smb_player.ui.sound.SilencePlatformFocusSounds
 import com.example.dink_smb_player.ui.theme.LocalDinkPalette
 import com.example.dink_smb_player.ui.theme.LocalDinkType
 import kotlinx.coroutines.launch
@@ -133,6 +134,7 @@ fun SongContextMenu(
         },
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
+        SilencePlatformFocusSounds()
         Column(
             modifier = Modifier
                 .ignoreHeldSelect()
@@ -288,7 +290,7 @@ private fun NewPlaylistField(
                 cursorBrush = SolidColor(palette.accent),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { onCreate(name) }),
-                modifier = Modifier.fillMaxWidth().focusRequester(fieldFocus),
+                modifier = Modifier.fillMaxWidth().noAutofill().focusRequester(fieldFocus),
             )
         }
         MenuRow("Cancel", Icons.Outlined.ArrowBack) { onCancel() }

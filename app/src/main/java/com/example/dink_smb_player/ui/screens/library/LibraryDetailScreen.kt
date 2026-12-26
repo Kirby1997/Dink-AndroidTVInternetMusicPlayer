@@ -64,6 +64,7 @@ import com.example.dink_smb_player.ui.components.GhostButton
 import com.example.dink_smb_player.ui.components.GradientButton
 import com.example.dink_smb_player.ui.components.SongContextMenu
 import com.example.dink_smb_player.ui.components.synthAlbumFor
+import com.example.dink_smb_player.ui.focus.tryRequestFocus
 import com.example.dink_smb_player.ui.theme.LocalDinkPalette
 import com.example.dink_smb_player.ui.theme.LocalDinkType
 
@@ -111,7 +112,7 @@ fun LibraryDetailScreen(
         if (LibraryDetailNav.frames.lastOrNull()?.focusedAlbumKey != null) return@LaunchedEffect
         repeat(15) { attempt ->
             kotlinx.coroutines.delay(40)
-            if (runCatching { contentFocus.requestFocus() }.isSuccess) return@LaunchedEffect
+            if (contentFocus.tryRequestFocus()) return@LaunchedEffect
         }
     }
 
@@ -246,7 +247,7 @@ private fun ArtistAlbumsGrid(
             if (frame.focusedAlbumKey == null) return@LaunchedEffect
             repeat(15) {
                 kotlinx.coroutines.delay(40)
-                if (runCatching { restoreReq.requestFocus() }.isSuccess) return@LaunchedEffect
+                if (restoreReq.tryRequestFocus()) return@LaunchedEffect
             }
             // Tile never composed (scrolled out): the screen skipped its Play-all focus for
             // us, so take it rather than leave focus to drift onto the rail.

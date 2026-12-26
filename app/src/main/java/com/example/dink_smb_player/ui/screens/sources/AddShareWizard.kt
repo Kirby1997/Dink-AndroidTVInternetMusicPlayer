@@ -70,6 +70,7 @@ import com.example.dink_smb_player.data.source.smb.LanScanner
 import com.example.dink_smb_player.data.source.smb.SmbClient
 import com.example.dink_smb_player.data.source.smb.SmbConnectionRegistry
 import com.example.dink_smb_player.nav.ScreenId
+import com.example.dink_smb_player.ui.components.noAutofill
 import com.example.dink_smb_player.ui.theme.LocalDinkPalette
 import com.example.dink_smb_player.ui.theme.LocalDinkType
 import kotlinx.coroutines.CoroutineScope
@@ -525,7 +526,7 @@ private fun TapEditField(
             }
             // Caller modifier intentionally NOT applied: it carries the display
             // chip's .focusRequester; the edit Box isn't focusable, so binding it
-            // here would orphan the requester and crash on the next key event.
+            // here would orphan the requester and leave it pointing at nothing.
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -552,6 +553,7 @@ private fun TapEditField(
                     // rail and open the nav drawer mid-type. Exit is Back only.
                     modifier = Modifier
                         .fillMaxWidth()
+                        .noAutofill()
                         .focusRequester(fieldFocus)
                         .focusProperties {
                             left = FocusRequester.Cancel

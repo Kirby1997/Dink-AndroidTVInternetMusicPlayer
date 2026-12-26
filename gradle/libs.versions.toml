@@ -1,15 +1,17 @@
 [versions]
 agp = "9.4.1"
-coreKtx = "1.18.0"
+coreKtx = "1.19.0"
 appcompat = "1.6.1"
 # AGP, Gradle (wrapper) and Kotlin move together. Kotlin 2.5.0 officially supports AGP up to
 # 9.4.1 and Gradle up to 9.8.1: https://kotlinlang.org/docs/gradle-configure-project.html
 # AGP's built-in Kotlin only asks for KGP 2.2.10; the compose/serialization plugins below pull
 # it up to this version, so this line picks the compiler (check: ./gradlew buildEnvironment).
 kotlin = "2.5.0"
-composeBom = "2024.09.00"
-tvMaterial = "1.0.1"
-lifecycleRuntimeKtx = "2.6.1"
+# BOM 2026.12.00 = Compose 1.13.1; it needs compileSdk 37.1. material-icons-extended is frozen
+# at 1.7.8 there. coreKtx and lifecycleRuntimeKtx match what Compose resolves to.
+composeBom = "2026.12.00"
+tvMaterial = "1.1.0"
+lifecycleRuntimeKtx = "2.10.0"
 activityCompose = "1.8.0"
 media3 = "1.11.2"
 smbj = "0.15.0"

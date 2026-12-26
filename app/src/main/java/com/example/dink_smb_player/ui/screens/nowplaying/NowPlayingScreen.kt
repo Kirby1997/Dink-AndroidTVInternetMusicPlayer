@@ -696,14 +696,12 @@ private fun V5QueueColumn(player: PlayerState, playFocus: FocusRequester, modifi
             .background(V5CardLine.copy(alpha = 0.0f))
             // Entering the queue lands on the current track (row 0), not whatever row
             // is geometrically level with the transport buttons (~row 5). Only routed
-            // while row 0 is composed — scrolled away it isn't attached and requesting
-            // focus on it would throw; spatial default is fine there.
+            // while row 0 is composed — scrolled away it isn't attached, so its requester
+            // goes nowhere; spatial default is fine there.
             .focusProperties {
-                enter = {
+                onEnter = {
                     if (upcoming.isNotEmpty() && listState.firstVisibleItemIndex == 0) {
-                        topRowFocus
-                    } else {
-                        FocusRequester.Default
+                        topRowFocus.requestFocus()
                     }
                 }
             }

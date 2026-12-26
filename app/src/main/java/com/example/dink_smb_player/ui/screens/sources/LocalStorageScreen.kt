@@ -50,6 +50,7 @@ import com.example.dink_smb_player.nav.ScreenId
 import com.example.dink_smb_player.player.PlayerState
 import com.example.dink_smb_player.ui.components.GradientButton
 import com.example.dink_smb_player.ui.components.LocalToast
+import com.example.dink_smb_player.ui.focus.tryRequestFocus
 import com.example.dink_smb_player.ui.theme.LocalDinkPalette
 import com.example.dink_smb_player.ui.theme.LocalDinkType
 import kotlinx.coroutines.launch
@@ -109,7 +110,7 @@ fun LocalStorageScreen(
         if (!hasPermission || hadPermission) return@LaunchedEffect
         repeat(15) {
             kotlinx.coroutines.delay(40)
-            if (runCatching { contentFocus.requestFocus() }.isSuccess) return@LaunchedEffect
+            if (contentFocus.tryRequestFocus()) return@LaunchedEffect
         }
     }
 

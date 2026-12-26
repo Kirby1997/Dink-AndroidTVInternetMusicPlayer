@@ -87,6 +87,8 @@ import com.example.dink_smb_player.ui.components.MenuRow
 import com.example.dink_smb_player.ui.components.SongContextMenu
 import com.example.dink_smb_player.ui.components.ThinLoadingBar
 import com.example.dink_smb_player.ui.components.ignoreHeldSelect
+import com.example.dink_smb_player.ui.focus.tryRequestFocus
+import com.example.dink_smb_player.ui.sound.SilencePlatformFocusSounds
 import com.example.dink_smb_player.ui.theme.LocalDinkPalette
 import com.example.dink_smb_player.ui.theme.LocalDinkType
 import kotlinx.coroutines.Dispatchers
@@ -167,7 +169,7 @@ fun FolderTreeScreen(
     var pendingFocus by remember { mutableStateOf<String?>(null) }
     val targetFocus = remember { FocusRequester() }
     // Row key that actually holds focus (set from onFocusChanged) — how a focus request is
-    // confirmed, rather than trusting requestFocus() not to throw.
+    // confirmed, rather than trusting what requestFocus() returned.
     var focusedRowKey by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(rows) {
         val list = rows ?: return@LaunchedEffect
@@ -186,7 +188,7 @@ fun FolderTreeScreen(
         if (listState.layoutInfo.visibleItemsInfo.none { it.index == idx }) listState.scrollToItem(idx)
         // Bounded retry, one frame apart: the row may not be composed/attached yet (just
         // scrolled to, or the list only just appeared). Done only once focus is really on the
-        // row; a request that no-ops or throws just tries again next frame.
+        // row; a request that doesn't land just tries again next frame.
         repeat(30) {
             runCatching { targetFocus.requestFocus() }
             withFrameNanos { }
@@ -204,7 +206,7 @@ fun FolderTreeScreen(
         loadingHolderFocused = false
         repeat(15) {
             delay(40)
-            if (runCatching { contentFocus.requestFocus() }.isSuccess) return@LaunchedEffect
+            if (contentFocus.tryRequestFocus()) return@LaunchedEffect
         }
     }
 
@@ -524,6 +526,7 @@ private fun FolderActionMenu(
         runCatching { firstRow.requestFocus() }
     }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        SilencePlatformFocusSounds()
         Column(
             modifier = Modifier
                 .ignoreHeldSelect()

@@ -65,6 +65,7 @@ import androidx.tv.material3.Text
 import com.example.dink_smb_player.BuildConfig
 import com.example.dink_smb_player.ui.components.GhostButton
 import com.example.dink_smb_player.ui.components.GradientButton
+import com.example.dink_smb_player.ui.sound.SilencePlatformFocusSounds
 import com.example.dink_smb_player.ui.theme.LocalDinkPalette
 import com.example.dink_smb_player.ui.theme.LocalDinkType
 import com.example.dink_smb_player.update.MarkdownLite
@@ -340,6 +341,7 @@ private fun ReleaseNotesDialog(releases: List<ReleaseInfo>, startIndex: Int, onD
     }
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        SilencePlatformFocusSounds()
         Column(
             modifier = Modifier
                 .fillMaxSize()

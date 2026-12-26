@@ -26,6 +26,8 @@ import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
+import com.example.dink_smb_player.ui.focus.tryRequestFocus
+import com.example.dink_smb_player.ui.sound.SilencePlatformFocusSounds
 import com.example.dink_smb_player.ui.theme.LocalDinkPalette
 import com.example.dink_smb_player.ui.theme.LocalDinkShapes
 import com.example.dink_smb_player.ui.theme.LocalDinkType
@@ -67,7 +69,7 @@ fun ConfirmDialog(
     // The dialog window takes a frame or two to attach; retry until the request lands.
     LaunchedEffect(Unit) {
         repeat(10) {
-            if (runCatching { cancelFocus.requestFocus() }.isSuccess) return@LaunchedEffect
+            if (cancelFocus.tryRequestFocus()) return@LaunchedEffect
             delay(30)
         }
     }
@@ -76,6 +78,7 @@ fun ConfirmDialog(
     val type = LocalDinkType.current
 
     Dialog(onDismissRequest = onCancel) {
+        SilencePlatformFocusSounds()
         Box(
             modifier = Modifier
                 .fillMaxSize()

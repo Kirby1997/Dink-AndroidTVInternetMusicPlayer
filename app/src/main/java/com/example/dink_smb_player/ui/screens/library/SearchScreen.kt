@@ -70,7 +70,9 @@ import com.example.dink_smb_player.ui.components.CoverArt
 import com.example.dink_smb_player.ui.components.Seg
 import com.example.dink_smb_player.ui.components.SegOption
 import com.example.dink_smb_player.ui.components.SongContextMenu
+import com.example.dink_smb_player.ui.components.noAutofill
 import com.example.dink_smb_player.ui.components.synthAlbumFor
+import com.example.dink_smb_player.ui.focus.tryRequestFocus
 import com.example.dink_smb_player.ui.theme.LocalDinkPalette
 import com.example.dink_smb_player.ui.theme.LocalDinkType
 import java.text.Normalizer
@@ -256,7 +258,7 @@ fun SearchScreen(
             val target = if (returnKey != null) returnFocus else contentFocus
             repeat(20) {
                 delay(30)
-                if (runCatching { target.requestFocus() }.isSuccess) return@LaunchedEffect
+                if (target.tryRequestFocus()) return@LaunchedEffect
             }
         }
         when {
@@ -588,6 +590,7 @@ private fun SearchField(
                     // escapes to the rail and opens the drawer mid-type. Exit is Back/Search.
                     modifier = Modifier
                         .fillMaxWidth()
+                        .noAutofill()
                         .focusRequester(fieldFocus)
                         .focusProperties {
                             left = FocusRequester.Cancel

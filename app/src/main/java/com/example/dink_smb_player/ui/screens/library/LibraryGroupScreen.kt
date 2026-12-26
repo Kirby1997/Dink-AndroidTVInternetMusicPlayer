@@ -70,6 +70,7 @@ import com.example.dink_smb_player.ui.components.CoverArt
 import com.example.dink_smb_player.ui.components.GradientButton
 import com.example.dink_smb_player.ui.components.synthAlbumFor
 import com.example.dink_smb_player.ui.components.ThinLoadingBar
+import com.example.dink_smb_player.ui.focus.tryRequestFocus
 import com.example.dink_smb_player.ui.theme.LocalDinkPalette
 import com.example.dink_smb_player.ui.theme.LocalDinkType
 
@@ -305,7 +306,7 @@ fun LibraryGroupScreen(
                         savedPos.armBackFocus = false
                         if (returnKey != null && groupList.any { it.key == returnKey }) repeat(20) {
                             delay(30)
-                            if (runCatching { tileFocus.requestFocus() }.isSuccess) return@LaunchedEffect
+                            if (tileFocus.tryRequestFocus()) return@LaunchedEffect
                         }
                     }
                 }
@@ -348,7 +349,7 @@ fun LibraryGroupScreen(
                     savedPos.armBackFocus = false
                     if (returnKey != null && groupList.any { it.key == returnKey }) repeat(20) {
                         delay(30)
-                        if (runCatching { rowFocus.requestFocus() }.isSuccess) return@LaunchedEffect
+                        if (rowFocus.tryRequestFocus()) return@LaunchedEffect
                     }
                 }
             }
