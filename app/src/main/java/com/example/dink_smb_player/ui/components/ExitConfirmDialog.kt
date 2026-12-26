@@ -83,6 +83,9 @@ fun ConfirmDialog(
             modifier = Modifier
                 .fillMaxSize()
                 .background(Color(0xAA000000))
+                // Not a focus stop: Back moves focus out to the nearest focusable parent
+                // before it dismisses, so a focusable scrim swallowed the first press.
+                .focusProperties { canFocus = false }
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
