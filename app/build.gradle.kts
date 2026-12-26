@@ -139,6 +139,9 @@ dependencies {
         implementation(libs.bouncycastle.bcprov) {
             because("bcprov < 1.78.1 has CVE-2024-29857/30171/30172/34447 (via smbj)")
         }
+        implementation(libs.guava) {
+            because("guava < 33.7.2 has CVE-2026-102554 (via media3)")
+        }
     }
     // smbj pulls slf4j-api 1.7.36 transitively. Without a binding it logs
     // "Failed to load class StaticLoggerBinder" once at startup; slf4j-nop is the
