@@ -28,7 +28,7 @@ object SmbBrowser {
     fun list(share: SmbShare, creds: SmbCreds?, smbPath: String): Result<List<Entry>> = runCatching {
         val disk = SmbClient.share(share.id, share.host, share.port, share.shareName, creds)
         val out = ArrayList<Entry>()
-        val entries: List<FileIdBothDirectoryInformation> = disk.list(smbPath)
+        val entries: List<FileIdBothDirectoryInformation> = disk.listUnleased(smbPath)
         for (entry in entries) {
             val name = entry.fileName
             if (name == "." || name == "..") continue

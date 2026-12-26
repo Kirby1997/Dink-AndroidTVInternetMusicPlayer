@@ -21,9 +21,10 @@
 -dontnote kotlinx.serialization.**
 
 # ---- smbj (SMB client) ----
-# smbj resolves SMB dialects / providers reflectively and rides on the mbassador event
-# bus (also reflection). Keep them whole.
--keep class com.hierynomus.** { *; }
+# smbj rides on the mbassador event bus, which finds @Handler methods by reflection.
+# Keep both whole, except smbj's java.nio FileSystem adapter (smbfs, new in 0.15): nothing
+# in smbj or Dink refers to it, and its service file is excluded in build.gradle.kts.
+-keep class !com.hierynomus.smbfs.**,com.hierynomus.** { *; }
 -keep class net.engio.mbassy.** { *; }
 -dontwarn com.hierynomus.**
 -dontwarn net.engio.mbassy.**
